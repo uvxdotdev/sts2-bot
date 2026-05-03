@@ -2,6 +2,40 @@
 
 The analysis CLI turns Slay the Spire 2 `*.run` history files into normalized tables and reports.
 
+## Install
+
+Install [`uv`](https://docs.astral.sh/uv/) and sync dependencies from the repo root:
+
+```sh
+uv sync
+```
+
+The same command works in PowerShell on Windows.
+
+`sts2-analyze` auto-detects the default game data directory on macOS, Windows, and Linux. If your data lives somewhere else, pass it explicitly:
+
+```sh
+uv run sts2-analyze --data-root "/path/to/SlayTheSpire2" report run-summary
+```
+
+Or set `STS2_DATA_ROOT`:
+
+```sh
+export STS2_DATA_ROOT="/path/to/SlayTheSpire2"
+```
+
+PowerShell:
+
+```powershell
+$env:STS2_DATA_ROOT = "C:\Users\<you>\AppData\Roaming\SlayTheSpire2"
+```
+
+Default data roots:
+
+- macOS: `~/Library/Application Support/SlayTheSpire2`
+- Windows: `%APPDATA%\SlayTheSpire2`, then `%LOCALAPPDATA%\SlayTheSpire2`
+- Linux: `~/.local/share/SlayTheSpire2`, then `~/.config/SlayTheSpire2`
+
 ## Common Reports
 
 ```sh
@@ -81,4 +115,3 @@ Character chart colors follow the game convention:
 - Defect: light blue
 - Necrobinder: purple
 - Regent: orange
-

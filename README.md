@@ -45,6 +45,18 @@ Backups are written under `backups/saves/`, which is ignored by git. Restore req
 
 ## Analysis
 
+Install [`uv`](https://docs.astral.sh/uv/) and sync dependencies from the repo root:
+
+```sh
+uv sync
+```
+
+PowerShell uses the same command:
+
+```powershell
+uv sync
+```
+
 ```sh
 uv run sts2-analyze report most-picked-relics --limit 20
 uv run sts2-analyze report damage-by-character
@@ -75,13 +87,35 @@ Analysis excludes multiplayer runs by default, defined as run files with more th
 
 Character chart colors follow the game convention: Ironclad red, Silent green, Defect light blue, Necrobinder purple, and Regent orange.
 
+`sts2-analyze` auto-detects Slay the Spire 2 data roots on macOS, Windows, and Linux. If your data directory is somewhere else, pass it explicitly:
+
+```sh
+uv run sts2-analyze --data-root "/path/to/SlayTheSpire2" report run-summary
+```
+
+Or set `STS2_DATA_ROOT`:
+
+```sh
+export STS2_DATA_ROOT="/path/to/SlayTheSpire2"
+```
+
+PowerShell:
+
+```powershell
+$env:STS2_DATA_ROOT = "C:\Users\<you>\AppData\Roaming\SlayTheSpire2"
+```
+
 For local development checks:
 
 ```sh
 uv run python -m py_compile src/sts_bot/*.py
 ```
 
-By default the probe looks under `~/Library/Application Support/SlayTheSpire2` and the Steam install at `~/Library/Application Support/Steam/steamapps/common/Slay the Spire 2`.
+Default path discovery by platform:
+
+- macOS data: `~/Library/Application Support/SlayTheSpire2`
+- Windows data: `%APPDATA%\SlayTheSpire2`, then `%LOCALAPPDATA%\SlayTheSpire2`
+- Linux data: `~/.local/share/SlayTheSpire2`, then `~/.config/SlayTheSpire2`
 
 ## Current findings
 

@@ -5,13 +5,14 @@ from __future__ import annotations
 
 import argparse
 import os
+import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from sts_bot.sts2_probe import DEFAULT_DATA_ROOT, discover_profiles, flatten_map_history, load_json
+from sts_bot.sts2_probe import discover_profiles, flatten_map_history, load_json
 
 
 TABLES = ("runs", "floors", "relics", "cards", "potions")
@@ -34,6 +35,58 @@ CHARACTER_COLORS = {
     "NECROBINDER": "purple",
     "REGENT": "orange",
 }
+
+DATA_ROOT_ENV = "STS2_DATA_ROOT"
+GAME_DIR_NAME = "SlayTheSpire2"
+
+
+def env_path(name: str) -> Path | None:
+    value = os.environ.get(name)
+    return Path(value).expanduser() if value else None
+
+
+def unique_paths(paths: Iterable[Path]) -> list[Path]:
+    seen: set[str] = set()
+    unique: list[Path] = []
+    for path in paths:
+        key = os.fspath(path)
+        if key not in seen:
+            seen.add(key)
+            unique.append(path)
+    return unique
+
+
+def candidate_data_roots() -> list[Path]:
+    candidates: list[Path] = []
+    if override := env_path(DATA_ROOT_ENV):
+        candidates.append(override)
+
+    home = Path.home()
+    if sys.platform == "darwin":
+        candidates.append(home / "Library" / "Application Support" / GAME_DIR_NAME)
+    elif sys.platform.startswith("win"):
+        for variable in ("APPDATA", "LOCALAPPDATA", "USERPROFILE"):
+            if base := env_path(variable):
+                candidates.append(base / GAME_DIR_NAME)
+        candidates.append(home / GAME_DIR_NAME)
+    else:
+        candidates.extend(
+            [
+                home / ".local" / "share" / GAME_DIR_NAME,
+                home / ".config" / GAME_DIR_NAME,
+                home / GAME_DIR_NAME,
+            ]
+        )
+
+    return unique_paths(candidates)
+
+
+def default_data_root() -> Path:
+    candidates = candidate_data_roots()
+    for path in candidates:
+        if path.exists():
+            return path
+    return candidates[0]
 
 
 def clean_id(value: Any) -> str:
@@ -507,7 +560,11 @@ def command_question(args: argparse.Namespace) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-root", default=os.fspath(DEFAULT_DATA_ROOT))
+    parser.add_argument(
+        "--data-root",
+        default=os.fspath(default_data_root()),
+        help=f"Slay the Spire 2 data root; defaults to ${DATA_ROOT_ENV} or the current platform's standard location",
+    )
     subparsers = parser.add_subparsers(required=True)
 
     report = subparsers.add_parser("report", help="run a built-in report")
