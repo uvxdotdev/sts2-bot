@@ -1,0 +1,76 @@
+# sts-bot
+
+Read-only exploration tools for Slay the Spire 2 automation.
+
+The first milestone is observability: discover the local Steam install, parse the game's JSON save/history files, and watch logs/saves for live changes. This gives future bot work a stable stream of facts without touching the game process or modifying saves.
+
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [Analysis Guide](docs/analysis.md)
+- [Data Model](docs/data-model.md)
+- [Development](docs/development.md)
+- [Agent Instructions](AGENTS.md)
+
+## Quick start
+
+```sh
+uv run sts2-probe snapshot
+uv run sts2-probe runs --limit 10
+uv run sts2-probe watch
+```
+
+## Analysis
+
+```sh
+uv run sts2-analyze report most-picked-relics --limit 20
+uv run sts2-analyze report damage-by-character
+uv run sts2-analyze report damage-by-floor-character --chart analysis/damage-by-floor-character.png
+uv run sts2-analyze report cumulative-damage-by-floor-character --chart analysis/cumulative-damage-by-floor-character.png
+uv run sts2-analyze report boss-damage --chart analysis/boss-damage.png
+uv run sts2-analyze report elite-winrate --table-image analysis/elite-winrate-table.png
+uv run sts2-analyze report boss-winrate-by-act --table-image analysis/boss-winrate-by-act-table.png
+uv run sts2-analyze question "per character how much damage do I take"
+uv run sts2-analyze export --table all --output-dir analysis
+```
+
+Built-in reports:
+
+- `most-picked-relics`
+- `damage-by-character`
+- `damage-by-floor-character`
+- `cumulative-damage-by-floor-character`
+- `boss-damage`
+- `elite-winrate`
+- `boss-winrate-by-act`
+- `winrate-by-character`
+- `run-summary`
+
+The export command writes normalized `runs`, `floors`, `relics`, `cards`, and `potions` tables as CSV or JSON. Those tables are the base for arbitrary follow-up analysis.
+
+Analysis excludes multiplayer runs by default, defined as run files with more than one player. Pass `--include-multiplayer` to a report, question, or export command to include them.
+
+Character chart colors follow the game convention: Ironclad red, Silent green, Defect light blue, Necrobinder purple, and Regent orange.
+
+For local development checks:
+
+```sh
+uv run python -m py_compile src/sts_bot/*.py
+```
+
+By default the probe looks under `~/Library/Application Support/SlayTheSpire2` and the Steam install at `~/Library/Application Support/Steam/steamapps/common/Slay the Spire 2`.
+
+## Current findings
+
+- The installed macOS build is a Godot game with `Slay the Spire 2.pck`.
+- Local Steam profile data lives under `~/Library/Application Support/SlayTheSpire2/steam/<steam_id>`.
+- `profile.save`, `settings.save`, `prefs.save`, `progress.save`, and run history `*.run` files are plain JSON.
+- The latest Godot log includes runtime events and .NET namespaces such as `MegaCrit.Sts2.Core.Saves`, which is the likely next place to hook via official/community mod support.
+- Historical run files include deck, relics, potions, path history, combat/event/shop choices, HP/gold deltas, encounter IDs, and turn counts.
+
+## Bot foundation path
+
+1. Build a state reader from saves/logs. This repo now has that first read-only probe.
+2. Record structured run datasets from `saves/history/*.run`.
+3. Add a live in-game export mod once the supported mod loader/API path is pinned down.
+4. Add an action layer separately, probably keyboard/mouse first, then mod API commands if allowed.
