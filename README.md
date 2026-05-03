@@ -37,6 +37,8 @@ uv run sts2-save backup --scope all-profiles
 uv run sts2-save list
 uv run sts2-save restore 20260503-120000 --dry-run
 uv run sts2-save restore 20260503-120000 --yes
+uv run sts2-save copy-to-modded --dry-run
+uv run sts2-save copy-to-modded --yes
 ```
 
 Backups are written under `backups/saves/`, which is ignored by git. Restore requires `--yes` and creates a pre-restore safety backup unless `--no-safety-backup` is passed.

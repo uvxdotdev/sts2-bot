@@ -6,7 +6,7 @@
 - `sts2-analyze`: normalizes historical run files and produces reports, charts, tables, and exports.
 - `sts2-live`: reads live game state from the STS2MCP localhost API when that mod is installed and running.
 - `sts2-mod`: installs, disables, re-enables, or removes STS2MCP mod files.
-- `sts2-save`: creates timestamped save-data backups and restores selected backups.
+- `sts2-save`: creates timestamped save-data backups, restores selected backups, and copies regular profile saves into modded profiles.
 
 The project is intentionally observability-first. It does not modify saves, automate input, or inject into the game process. Live state comes from the upstream STS2MCP mod rather than a duplicate mod in this repository.
 

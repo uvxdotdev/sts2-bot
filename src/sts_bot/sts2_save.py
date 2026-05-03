@@ -98,6 +98,10 @@ def iter_save_files(user_root: Path, scope: str, profile: str | None) -> list[Pa
     return sorted(files)
 
 
+def iter_files_under(root: Path) -> list[Path]:
+    return sorted(path for path in root.rglob("*") if path.is_file())
+
+
 def backup_id_from_path(path: Path) -> str:
     return path.name
 
@@ -243,28 +247,101 @@ def command_restore(args: argparse.Namespace) -> None:
 
 
 def create_safety_backup(data_root: Path, backup_root: Path, planned: list[tuple[Path, Path]]) -> str:
-    backup_dir = unique_backup_dir(backup_root, "-pre-restore")
+    return create_path_backup(
+        data_root,
+        backup_root,
+        [target for _source, target in planned],
+        "pre-restore",
+        "-pre-restore",
+    )
+
+
+def create_path_backup(
+    data_root: Path,
+    backup_root: Path,
+    paths: list[Path],
+    scope: str,
+    suffix: str,
+) -> str:
+    backup_dir = unique_backup_dir(backup_root, suffix)
     copied: list[dict[str, Any]] = []
-    for _source, target in planned:
-        if not target.exists():
+    for path in sorted(set(paths)):
+        if not path.exists():
             continue
-        relative = target.relative_to(data_root)
+        relative = path.relative_to(data_root)
         backup_target = backup_dir / "files" / relative
         backup_target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(target, backup_target)
-        copied.append({"source": str(target), "relative": os.fspath(relative), "bytes": target.stat().st_size})
+        shutil.copy2(path, backup_target)
+        copied.append({"source": str(path), "relative": os.fspath(relative), "bytes": path.stat().st_size})
 
     backup_dir.mkdir(parents=True, exist_ok=True)
     manifest = {
         "backup_id": backup_dir.name,
         "created_at": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime()),
         "data_root": str(data_root),
-        "scope": "pre-restore",
+        "scope": scope,
         "file_count": len(copied),
         "files": copied,
     }
     manifest_path(backup_dir).write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return backup_dir.name
+
+
+def command_copy_to_modded(args: argparse.Namespace) -> None:
+    data_root = Path(args.data_root).expanduser()
+    backup_root = Path(args.backup_root).expanduser()
+    user_root = steam_user_roots(data_root, args.steam_id)[0]
+    profile = args.profile or active_profile_name(user_root)
+    regular_saves = user_root / profile / "saves"
+    modded_saves = user_root / "modded" / profile / "saves"
+
+    if not regular_saves.exists():
+        raise SystemExit(f"Regular profile saves directory does not exist: {regular_saves}")
+
+    planned = []
+    for source in iter_files_under(regular_saves):
+        relative = source.relative_to(regular_saves)
+        planned.append((source, modded_saves / relative))
+
+    if not planned:
+        raise SystemExit(f"No files found under {regular_saves}")
+
+    if args.dry_run:
+        for source, target in planned:
+            print(f"Would copy {source} -> {target}")
+        if args.delete_regular_after_copy:
+            for source, _target in planned:
+                print(f"Would delete {source}")
+        return
+
+    if not args.yes:
+        raise SystemExit("Copying profile saves writes to the modded save directory. Re-run with --yes to confirm.")
+
+    safety_id = None
+    if not args.no_safety_backup:
+        paths_to_save = [target for _source, target in planned]
+        if args.delete_regular_after_copy:
+            paths_to_save.extend(source for source, _target in planned)
+        safety_id = create_path_backup(
+            data_root,
+            backup_root,
+            paths_to_save,
+            "pre-copy-to-modded",
+            "-pre-copy-to-modded",
+        )
+
+    for source, target in planned:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+        print(f"Copied {source} -> {target}")
+
+    if args.delete_regular_after_copy:
+        for source, _target in planned:
+            source.unlink()
+            print(f"Deleted regular save file {source}")
+
+    if safety_id:
+        print(f"Safety backup of overwritten/deleted files: {safety_id}")
 
 
 def add_common_paths(parser: argparse.ArgumentParser) -> None:
@@ -306,6 +383,27 @@ def build_parser() -> argparse.ArgumentParser:
     restore.add_argument("--yes", action="store_true", help="confirm writing save files")
     restore.add_argument("--no-safety-backup", action="store_true", help="skip backup of overwritten files")
     restore.set_defaults(func=command_restore)
+
+    copy_to_modded = subparsers.add_parser(
+        "copy-to-modded",
+        help="copy a regular profile's save files into the matching modded profile",
+    )
+    add_common_paths(copy_to_modded)
+    copy_to_modded.add_argument("--steam-id", help="Steam user id under the game's data root")
+    copy_to_modded.add_argument("--profile", help="profile directory to copy, for example profile1")
+    copy_to_modded.add_argument("--dry-run", action="store_true", help="print files that would be copied")
+    copy_to_modded.add_argument("--yes", action="store_true", help="confirm writing modded save files")
+    copy_to_modded.add_argument(
+        "--delete-regular-after-copy",
+        action="store_true",
+        help="delete copied regular-profile files after the modded copy succeeds",
+    )
+    copy_to_modded.add_argument(
+        "--no-safety-backup",
+        action="store_true",
+        help="skip backup of overwritten modded files and deleted regular files",
+    )
+    copy_to_modded.set_defaults(func=command_copy_to_modded)
     return parser
 
 

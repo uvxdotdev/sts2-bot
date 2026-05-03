@@ -54,3 +54,39 @@ uv run sts2-save restore 20260503-120000 --yes
 ```
 
 Restore writes files back into the Slay the Spire 2 data directory. By default it first creates another timestamped `-pre-restore` backup of files that would be overwritten.
+
+## Copy Regular Saves To Modded
+
+Copy the active regular profile saves into the matching modded profile:
+
+```sh
+uv run sts2-save copy-to-modded --dry-run
+uv run sts2-save copy-to-modded --yes
+```
+
+Copy a specific profile:
+
+```sh
+uv run sts2-save copy-to-modded --profile profile1 --dry-run
+uv run sts2-save copy-to-modded --profile profile1 --yes
+```
+
+This copies files from:
+
+```text
+steam/<steam_id>/profileN/saves/
+```
+
+to:
+
+```text
+steam/<steam_id>/modded/profileN/saves/
+```
+
+The regular profile is kept by default. To make it a true move, delete the copied regular save files after the modded copy succeeds:
+
+```sh
+uv run sts2-save copy-to-modded --yes --delete-regular-after-copy
+```
+
+Before copying, the command creates a `-pre-copy-to-modded` safety backup of existing modded files that would be overwritten. If `--delete-regular-after-copy` is used, it also backs up the regular files that will be deleted.
