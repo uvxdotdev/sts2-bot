@@ -9,6 +9,7 @@ The first milestone is observability: discover the local Steam install, parse th
 - [Architecture](docs/architecture.md)
 - [Analysis Guide](docs/analysis.md)
 - [Data Model](docs/data-model.md)
+- [STS2MCP Integration](docs/sts2mcp.md)
 - [Development](docs/development.md)
 - [Agent Instructions](AGENTS.md)
 
@@ -18,6 +19,8 @@ The first milestone is observability: discover the local Steam install, parse th
 uv run sts2-probe snapshot
 uv run sts2-probe runs --limit 10
 uv run sts2-probe watch
+uv run sts2-live ping
+uv run sts2-live state
 ```
 
 ## Analysis
@@ -72,5 +75,5 @@ By default the probe looks under `~/Library/Application Support/SlayTheSpire2` a
 
 1. Build a state reader from saves/logs. This repo now has that first read-only probe.
 2. Record structured run datasets from `saves/history/*.run`.
-3. Add a live in-game export mod once the supported mod loader/API path is pinned down.
-4. Add an action layer separately, probably keyboard/mouse first, then mod API commands if allowed.
+3. Use STS2MCP as the live in-game state layer instead of duplicating a mod here.
+4. Add action experiments separately, with explicit opt-in and a clear boundary from read-only analysis.

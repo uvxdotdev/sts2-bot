@@ -4,8 +4,9 @@
 
 - `sts2-probe`: discovers Slay the Spire 2 install/data paths and summarizes saves/logs.
 - `sts2-analyze`: normalizes historical run files and produces reports, charts, tables, and exports.
+- `sts2-live`: reads live game state from the STS2MCP localhost API when that mod is installed and running.
 
-The project is intentionally observability-first. It does not modify saves, automate input, or inject into the game process yet.
+The project is intentionally observability-first. It does not modify saves, automate input, or inject into the game process. Live state comes from the upstream STS2MCP mod rather than a duplicate mod in this repository.
 
 ## Package Layout
 
@@ -14,6 +15,7 @@ src/sts_bot/
   __init__.py
   sts2_probe.py   # install/profile/save/log discovery
   analysis.py     # run normalization, reports, charts, exports
+  sts2_live.py    # read-only STS2MCP API client
 ```
 
 The project is managed with `uv`:
@@ -22,7 +24,20 @@ The project is managed with `uv`:
 uv sync
 uv run sts2-probe snapshot
 uv run sts2-analyze report run-summary
+uv run sts2-live ping
 ```
+
+## Live State
+
+STS2MCP exposes a local REST API at `http://localhost:15526/` when Slay the Spire 2 is running with the mod enabled. `sts2-live` reads the root ping endpoint and the singleplayer or multiplayer state endpoints:
+
+```sh
+uv run sts2-live state
+uv run sts2-live state --mode multiplayer
+uv run sts2-live watch
+```
+
+See [STS2MCP Integration](sts2mcp.md) for installation and verification details.
 
 ## Data Sources
 
@@ -51,4 +66,3 @@ uv run python -m py_compile src/sts_bot/*.py
 uv run sts2-probe snapshot
 uv run sts2-analyze report run-summary --limit 3
 ```
-

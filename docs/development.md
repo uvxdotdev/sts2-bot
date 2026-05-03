@@ -12,6 +12,7 @@ uv sync
 uv run sts2-probe snapshot
 uv run sts2-probe runs --limit 5
 uv run sts2-analyze report run-summary --limit 5
+uv run sts2-live ping
 ```
 
 ## Verification
@@ -21,6 +22,8 @@ uv run python -m py_compile src/sts_bot/*.py
 uv run sts2-analyze report elite-winrate --limit 5
 uv run sts2-analyze report boss-winrate-by-act --limit 5
 ```
+
+`sts2-live` requires Slay the Spire 2 to be running with STS2MCP enabled. It is useful for manual verification but is not part of the minimum offline check.
 
 ## Adding a Report
 
@@ -36,4 +39,3 @@ uv run sts2-analyze report boss-winrate-by-act --limit 5
 Generated charts, tables, and CSV/JSON exports should go under `analysis/`. That directory is ignored by git.
 
 Do not commit generated outputs unless the user explicitly asks for them.
-
