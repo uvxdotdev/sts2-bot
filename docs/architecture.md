@@ -57,7 +57,7 @@ Default Slay the Spire 2 paths on this machine:
 
 Run history files are JSON. The reader treats them as historical records and never writes them back.
 
-`sts2-save` is the only CLI that intentionally writes into Slay the Spire 2 save directories, and only on explicit `restore --yes`. It writes backups under `backups/saves/`, which is ignored by git.
+`sts2-save` is the only CLI that intentionally writes into Slay the Spire 2 save directories, and only on explicit `restore --yes` or `copy-to-modded --yes`. It writes backups under `backups/saves/`, which is ignored by git.
 
 ## Important Defaults
 

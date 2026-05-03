@@ -309,9 +309,6 @@ def command_copy_to_modded(args: argparse.Namespace) -> None:
     if args.dry_run:
         for source, target in planned:
             print(f"Would copy {source} -> {target}")
-        if args.delete_regular_after_copy:
-            for source, _target in planned:
-                print(f"Would delete {source}")
         return
 
     if not args.yes:
@@ -320,8 +317,6 @@ def command_copy_to_modded(args: argparse.Namespace) -> None:
     safety_id = None
     if not args.no_safety_backup:
         paths_to_save = [target for _source, target in planned]
-        if args.delete_regular_after_copy:
-            paths_to_save.extend(source for source, _target in planned)
         safety_id = create_path_backup(
             data_root,
             backup_root,
@@ -335,13 +330,8 @@ def command_copy_to_modded(args: argparse.Namespace) -> None:
         shutil.copy2(source, target)
         print(f"Copied {source} -> {target}")
 
-    if args.delete_regular_after_copy:
-        for source, _target in planned:
-            source.unlink()
-            print(f"Deleted regular save file {source}")
-
     if safety_id:
-        print(f"Safety backup of overwritten/deleted files: {safety_id}")
+        print(f"Safety backup of overwritten modded files: {safety_id}")
 
 
 def add_common_paths(parser: argparse.ArgumentParser) -> None:
@@ -394,14 +384,9 @@ def build_parser() -> argparse.ArgumentParser:
     copy_to_modded.add_argument("--dry-run", action="store_true", help="print files that would be copied")
     copy_to_modded.add_argument("--yes", action="store_true", help="confirm writing modded save files")
     copy_to_modded.add_argument(
-        "--delete-regular-after-copy",
-        action="store_true",
-        help="delete copied regular-profile files after the modded copy succeeds",
-    )
-    copy_to_modded.add_argument(
         "--no-safety-backup",
         action="store_true",
-        help="skip backup of overwritten modded files and deleted regular files",
+        help="skip backup of overwritten modded files",
     )
     copy_to_modded.set_defaults(func=command_copy_to_modded)
     return parser

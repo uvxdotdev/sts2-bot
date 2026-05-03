@@ -83,10 +83,6 @@ to:
 steam/<steam_id>/modded/profileN/saves/
 ```
 
-The regular profile is kept by default. To make it a true move, delete the copied regular save files after the modded copy succeeds:
+The regular profile is always kept. This command only copies into the modded profile and never deletes regular-profile files.
 
-```sh
-uv run sts2-save copy-to-modded --yes --delete-regular-after-copy
-```
-
-Before copying, the command creates a `-pre-copy-to-modded` safety backup of existing modded files that would be overwritten. If `--delete-regular-after-copy` is used, it also backs up the regular files that will be deleted.
+Before copying, the command creates a `-pre-copy-to-modded` safety backup of existing modded files that would be overwritten.
