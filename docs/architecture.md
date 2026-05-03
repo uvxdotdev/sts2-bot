@@ -5,6 +5,7 @@
 - `sts2-probe`: discovers Slay the Spire 2 install/data paths and summarizes saves/logs.
 - `sts2-analyze`: normalizes historical run files and produces reports, charts, tables, and exports.
 - `sts2-live`: reads live game state from the STS2MCP localhost API when that mod is installed and running.
+- `sts2-mod`: installs, disables, re-enables, or removes STS2MCP mod files.
 
 The project is intentionally observability-first. It does not modify saves, automate input, or inject into the game process. Live state comes from the upstream STS2MCP mod rather than a duplicate mod in this repository.
 
@@ -16,6 +17,7 @@ src/sts_bot/
   sts2_probe.py   # install/profile/save/log discovery
   analysis.py     # run normalization, reports, charts, exports
   sts2_live.py    # read-only STS2MCP API client
+  sts2_mod.py     # STS2MCP mod file install/toggle helper
 ```
 
 The project is managed with `uv`:
@@ -25,6 +27,7 @@ uv sync
 uv run sts2-probe snapshot
 uv run sts2-analyze report run-summary
 uv run sts2-live ping
+uv run sts2-mod status
 ```
 
 ## Live State

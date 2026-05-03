@@ -21,6 +21,7 @@ uv run sts2-probe runs --limit 10
 uv run sts2-probe watch
 uv run sts2-live ping
 uv run sts2-live state
+uv run sts2-mod status
 ```
 
 ## Analysis

@@ -26,6 +26,23 @@ cp STS2_MCP.dll "$MODS_DIR/"
 cp STS2_MCP.json "$MODS_DIR/"
 ```
 
+Or use the helper CLI from this project:
+
+```sh
+uv run sts2-mod status
+uv run sts2-mod install --source-dir /path/to/release-files
+uv run sts2-mod disable
+uv run sts2-mod enable
+uv run sts2-mod toggle
+```
+
+`disable` renames `STS2_MCP.dll` and `STS2_MCP.json` with a `.disabled` suffix so they can be restored without downloading again. `uninstall` removes both active and disabled copies:
+
+```sh
+uv run sts2-mod uninstall --dry-run
+uv run sts2-mod uninstall
+```
+
 Launch Slay the Spire 2, open Settings, enable mods, and accept the first-run consent dialog. The mod starts a local HTTP server at `http://localhost:15526/`.
 
 ## Verify

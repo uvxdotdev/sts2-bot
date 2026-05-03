@@ -13,6 +13,7 @@ uv run sts2-probe snapshot
 uv run sts2-probe runs --limit 5
 uv run sts2-analyze report run-summary --limit 5
 uv run sts2-live ping
+uv run sts2-mod status
 ```
 
 ## Verification

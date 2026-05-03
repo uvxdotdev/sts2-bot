@@ -13,6 +13,7 @@ dependencies = [
 sts2-probe = "sts_bot.sts2_probe:main"
 sts2-analyze = "sts_bot.analysis:main"
 sts2-live = "sts_bot.sts2_live:main"
+sts2-mod = "sts_bot.sts2_mod:main"
 
 [build-system]
 requires = ["uv_build>=0.10.0,<0.11.0"]
