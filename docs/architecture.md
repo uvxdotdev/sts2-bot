@@ -6,6 +6,7 @@
 - `sts2-analyze`: normalizes historical run files and produces reports, charts, tables, and exports.
 - `sts2-live`: reads live game state from the STS2MCP localhost API when that mod is installed and running.
 - `sts2-mod`: installs, disables, re-enables, or removes STS2MCP mod files.
+- `sts2-save`: creates timestamped save-data backups and restores selected backups.
 
 The project is intentionally observability-first. It does not modify saves, automate input, or inject into the game process. Live state comes from the upstream STS2MCP mod rather than a duplicate mod in this repository.
 
@@ -18,6 +19,7 @@ src/sts_bot/
   analysis.py     # run normalization, reports, charts, exports
   sts2_live.py    # read-only STS2MCP API client
   sts2_mod.py     # STS2MCP mod file install/toggle helper
+  sts2_save.py    # timestamped save backup/restore helper
 ```
 
 The project is managed with `uv`:
@@ -28,6 +30,7 @@ uv run sts2-probe snapshot
 uv run sts2-analyze report run-summary
 uv run sts2-live ping
 uv run sts2-mod status
+uv run sts2-save backup
 ```
 
 ## Live State
@@ -53,6 +56,8 @@ Default Slay the Spire 2 paths on this machine:
 - Logs: `~/Library/Application Support/SlayTheSpire2/logs/*.log`
 
 Run history files are JSON. The reader treats them as historical records and never writes them back.
+
+`sts2-save` is the only CLI that intentionally writes into Slay the Spire 2 save directories, and only on explicit `restore --yes`. It writes backups under `backups/saves/`, which is ignored by git.
 
 ## Important Defaults
 

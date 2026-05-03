@@ -9,6 +9,7 @@ The first milestone is observability: discover the local Steam install, parse th
 - [Architecture](docs/architecture.md)
 - [Analysis Guide](docs/analysis.md)
 - [Data Model](docs/data-model.md)
+- [Save Backups](docs/save-backups.md)
 - [STS2MCP Integration](docs/sts2mcp.md)
 - [Development](docs/development.md)
 - [Agent Instructions](AGENTS.md)
@@ -22,7 +23,23 @@ uv run sts2-probe watch
 uv run sts2-live ping
 uv run sts2-live state
 uv run sts2-mod status
+uv run sts2-save backup
+uv run sts2-save list
 ```
+
+## Save Backups
+
+Create timestamped backups before experimenting with mods or live clients:
+
+```sh
+uv run sts2-save backup
+uv run sts2-save backup --scope all-profiles
+uv run sts2-save list
+uv run sts2-save restore 20260503-120000 --dry-run
+uv run sts2-save restore 20260503-120000 --yes
+```
+
+Backups are written under `backups/saves/`, which is ignored by git. Restore requires `--yes` and creates a pre-restore safety backup unless `--no-safety-backup` is passed.
 
 ## Analysis
 

@@ -14,6 +14,7 @@ uv run sts2-probe runs --limit 5
 uv run sts2-analyze report run-summary --limit 5
 uv run sts2-live ping
 uv run sts2-mod status
+uv run sts2-save list
 ```
 
 ## Verification
@@ -39,4 +40,6 @@ uv run sts2-analyze report boss-winrate-by-act --limit 5
 
 Generated charts, tables, and CSV/JSON exports should go under `analysis/`. That directory is ignored by git.
 
-Do not commit generated outputs unless the user explicitly asks for them.
+Save backups should go under `backups/`. That directory is ignored by git.
+
+Do not commit generated outputs or backup data unless the user explicitly asks for them.
